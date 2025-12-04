@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 
 // Generate a random Vigenère key
 function generateRandomKey(length = 16) {
@@ -19,7 +19,6 @@ function vigenereEncrypt(text, key) {
   for (let i = 0, j = 0; i < text.length; i++) {
     const c = text.charCodeAt(i);
 
-    // Encrypt only alphabet letters
     if (/[a-zA-Z]/.test(text[i])) {
       const isUpper = text[i] === text[i].toUpperCase();
       const base = isUpper ? 65 : 97;
@@ -31,35 +30,113 @@ function vigenereEncrypt(text, key) {
       result += encrypted;
       j++;
     } else {
-      result += text[i]; // Keep punctuation & spaces unchanged
+      result += text[i];
     }
   }
 
   return result;
 }
 
-export default function ProtectedText({ children }) {
+// Detect DevTools
+function useDevToolsDetector() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    const threshold = 160;
+    const check = () => {
+      const widthThreshold = window.outerWidth - window.innerWidth > threshold;
+      const heightThreshold = window.outerHeight - window.innerHeight > threshold;
+      
+      if (widthThreshold || heightThreshold) {
+        setIsOpen(true);
+      } else {
+        setIsOpen(false);
+      }
+    };
+
+    check();
+    window.addEventListener('resize', check);
+    
+    const interval = setInterval(check, 500);
+
+    return () => {
+      window.removeEventListener('resize', check);
+      clearInterval(interval);
+    };
+  }, []);
+
+  return isOpen;
+}
+
+export default function ProtectedText({ children, userId = "USER", showWatermark = true }) {
   const raw =
     typeof children === "string"
       ? children
       : React.Children.toArray(children).join("");
 
-  // Generate random key once
   const key = useMemo(() => generateRandomKey(), []);
-
-  // Encrypt text
   const encrypted = useMemo(() => vigenereEncrypt(raw, key), [raw, key]);
+  const devToolsOpen = useDevToolsDetector();
+
+  const timestamp = useMemo(() => new Date().toLocaleString(), []);
 
   return (
     <span
-      style={{ userSelect: "text" }}
+      style={{
+        position: "relative",
+        userSelect: "text",
+        display: "inline-block"
+      }}
       onCopy={(e) => {
         e.preventDefault();
-        // Output ONLY encrypted text — NO key
         e.clipboardData.setData("text/plain", encrypted);
       }}
     >
-      {raw}
+      <span data-content={btoa(raw).split('').reverse().join('')}>
+        {raw}
+      </span>
+      
+      {showWatermark && (
+        <span
+          style={{
+            position: "absolute",
+            top: "50%",
+            left: "50%",
+            transform: "translate(-50%, -50%) rotate(-45deg)",
+            fontSize: "12px",
+            color: "rgba(0, 0, 0, 0.08)",
+            pointerEvents: "none",
+            whiteSpace: "nowrap",
+            userSelect: "none",
+            fontWeight: "bold",
+            letterSpacing: "2px"
+          }}
+        >
+          {userId} • {timestamp}
+        </span>
+      )}
+
+      {devToolsOpen && (
+        <div
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            backgroundColor: "rgba(0, 0, 0, 0.95)",
+            color: "white",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 999999,
+            fontSize: "24px",
+            fontWeight: "bold"
+          }}
+        >
+          ⚠️ Developer Tools Detected - Content Hidden
+        </div>
+      )}
     </span>
   );
 }

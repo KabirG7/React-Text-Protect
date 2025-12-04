@@ -1,6 +1,6 @@
 # react-text-protect
 
-A React component that displays normal text but outputs Vigenère-encrypted gibberish when copied to clipboard.
+A React component that protects content from casual copying with clipboard encryption, watermarking, and DevTools detection.
 
 ## Installation
 ```bash
@@ -13,59 +13,79 @@ import ProtectedText from "react-text-protect";
 
 function ExamQuestion() {
   return (
-    <ProtectedText>
+    <ProtectedText userId="student_123">
       What is the capital of France?
     </ProtectedText>
   );
 }
 ```
 
-When users copy the text above and paste it, they'll get:
+## Features
+
+### 1. **Clipboard Encryption**
+When users copy text, they get Vigenère-encrypted gibberish:
 ```
 Xibw lv wkh fdsxwdo ri Iudqfh?
 ```
 
-## How It Works
+### 2. **Screenshot Watermarking**
+A semi-transparent watermark with user ID and timestamp appears over the text, making screenshots traceable.
 
-- Displays readable text normally in the browser
-- Intercepts `onCopy` events and replaces clipboard content with encrypted text
-- Uses Vigenère cipher with a randomly generated key
-- The encryption key is generated on component mount and never exposed
+### 3. **DevTools Detection**
+When browser DevTools are opened, content is automatically hidden with a warning message.
 
-## Limitations
-
-**This is a UX deterrent, not a security solution.**
-
-- ❌ Can be bypassed via browser DevTools (copy from DOM inspector)
-- ❌ Can be bypassed via screenshots + OCR
-- ❌ Does not prevent web scrapers (they read the DOM directly)
-- ❌ Only encrypts alphabetic characters (A-Z, a-z)
-
-**Good for:**
-- Discouraging casual copying during timed exams
-- Adding friction to copy-paste workflows
-- Making quick content sharing slightly harder
-
-**Not good for:**
-- Preventing determined users
-- Stopping automated scrapers
-- Actual security requirements
-
-## Accessibility
-
-✅ **Fully accessible** - Screen readers read the original text from the DOM, not the clipboard. Text remains selectable and navigable.
+### 4. **DOM Obfuscation**
+Text is stored in reversed base64 in data attributes to make it slightly harder to find in DevTools (not foolproof, just annoying).
 
 ## API
 ```jsx
-<ProtectedText>
-  {children} // string or React nodes
+<ProtectedText 
+  userId="user_id"      // Default: "USER" - appears in watermark
+  showWatermark={true}  // Default: true - toggle watermark visibility
+>
+  Your protected content here
 </ProtectedText>
 ```
+
+## How It Works
+
+- **Clipboard**: Intercepts `onCopy` events and replaces content with encrypted text
+- **Watermark**: Overlays user ID + timestamp (visible in screenshots)
+- **DevTools**: Detects window size changes to identify when DevTools opens
+- **DOM**: Stores content in obfuscated data attributes
+
+## Limitations
+
+**This is a deterrent, not foolproof security:**
+
+- ❌ Can be bypassed by disabling JavaScript
+- ❌ DevTools detection can be fooled with external monitors
+- ❌ Watermark can be cropped from screenshots
+- ❌ Text is still in DOM (just harder to find)
+- ❌ Phone cameras bypass all protections
+
+**Good for:**
+- Timed exams where bypassing takes effort
+- Adding friction to casual copying
+- Making screenshots traceable via watermarks
+
+**Not good for:**
+- Preventing determined attackers
+- Actual security requirements
+- Protecting highly sensitive data
+
+## Accessibility
+
+✅ Screen readers work normally - they read the original text from the DOM.
+
+⚠️ DevTools detection may interfere with accessibility tools in some cases.
 
 ## License
 
 MIT
 
-## Contributing
+## Links
 
-Issues and pull requests welcome at [GitHub](https://github.com/KabirG7/React-Text-Protect).
+- [Demo Site](https://text-protect.vercel.app/)
+- [GitHub](https://github.com/KabirG7/React-Text-Protect)
+- [npm Package](https://www.npmjs.com/package/react-text-protect)
