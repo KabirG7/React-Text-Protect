@@ -1,6 +1,6 @@
 {
   "name": "react-text-protect",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "A React component that displays readable text but outputs Vigenère-encrypted content when copied to clipboard.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
