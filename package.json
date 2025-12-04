@@ -1,7 +1,7 @@
 {
   "name": "react-text-protect",
   "version": "0.1.3",
-  "description": "A React component that wraps text in an encoded anti-cheat protected payload.",
+  "description": "A React component that displays readable text but outputs Vigenère-encrypted content when copied to clipboard.",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
   "files": [
@@ -13,15 +13,21 @@
   },
   "keywords": [
     "react",
-    "encode",
-    "text",
-    "protect",
-    "base64",
-    "security",
-    "anti-cheat"
+    "clipboard",
+    "copy-protection",
+    "text-protection",
+    "vigenere",
+    "encryption",
+    "anti-copy",
+    "education"
   ],
-  "author": "",
+  "author": "Kabir G",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KabirG7/React-Text-Protect"
+  },
+  "homepage": "https://github.com/KabirG7/React-Text-Protect#readme",
   "peerDependencies": {
     "react": ">=16.8.0"
   },
